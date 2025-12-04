@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎊 가온누리제 행운권 응모</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* 배경 애니메이션 효과 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-20px) rotate(5deg); }
+            66% { transform: translateY(-10px) rotate(-5deg); }
+        }
+
+        .bg-decoration {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bg-decoration span {
+            position: absolute;
+            font-size: 50px;
+            opacity: 0.1;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        .bg-decoration span:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .bg-decoration span:nth-child(2) { top: 20%; right: 15%; animation-delay: 1s; }
+        .bg-decoration span:nth-child(3) { top: 60%; left: 20%; animation-delay: 2s; }
+        .bg-decoration span:nth-child(4) { top: 70%; right: 10%; animation-delay: 3s; }
+        .bg-decoration span:nth-child(5) { top: 40%; left: 50%; animation-delay: 1.5s; }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px 30px;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 10;
+            animation: slideUp 0.8s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header .festival-name {
+            color: #764ba2;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .header .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .emoji-decoration {
+            font-size: 40px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .message.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeeba;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        .sparkle {
+            display: inline-block;
+            animation: sparkle 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-decoration">
+        <span>🎉</span>
+        <span>🎊</span>
+        <span>🎈</span>
+        <span>✨</span>
+        <span>🎁</span>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="festival-name">고양일고 가온누리제</div>
+            <h1>🎊 행운권 응모 🎊</h1>
+            <div class="subtitle">행운의 주인공이 되어보세요!</div>
+        </div>
+
+        <div class="emoji-decoration">
+            <span class="sparkle">✨</span>
+            <span class="sparkle" style="animation-delay: 0.3s;">🎁</span>
+            <span class="sparkle" style="animation-delay: 0.6s;">✨</span>
+        </div>
+
+        <form id="entryForm">
+            <div class="form-group">
+                <label for="studentId">학번</label>
+                <input type="text" id="studentId" placeholder="예: 10101" required>
+            </div>
+
+            <div class="form-group">
+                <label for="studentName">이름</label>
+                <input type="text" id="studentName" placeholder="홍길동" required>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                🎲 응모하기
+            </button>
+        </form>
+
+        <div id="message" class="message"></div>
+
+        <div class="info-box">
+            <strong>📌 안내사항</strong><br>
+            • 1인 1회만 응모 가능합니다<br>
+            • 학번과 이름을 정확히 입력해주세요<br>
+            • 당첨자는 실시간으로 발표됩니다
+        </div>
+    </div>
+
+    <script type="module">
+        // Firebase 설정 (여기에 실제 Firebase 프로젝트 정보를 입력하세요)
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getDatabase, ref, set, get, push } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+        // TODO: Firebase 콘솔에서 받은 설정으로 교체하세요
+        const firebaseConfig = {
+            apiKey: "AIzaSyAQNVtrjDJDo8OKhCND3MSgZbZnA9oiAuY",
+  authDomain: "goyangil.firebaseapp.com",
+  databaseURL: "https://goyangil-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "goyangil",
+  storageBucket: "goyangil.firebasestorage.app",
+  messagingSenderId: "123287993202",
+  appId: "1:123287993202:web:b2afb0c209a9702122bbeb"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        const form = document.getElementById('entryForm');
+        const messageDiv = document.getElementById('message');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+
+            if (type === 'success' || type === 'warning') {
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const studentId = document.getElementById('studentId').value.trim();
+            const studentName = document.getElementById('studentName').value.trim();
+
+            if (!studentId || !studentName) {
+                showMessage('❌ 학번과 이름을 모두 입력해주세요.', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = '처리 중...';
+
+            try {
+                // 이중 응모 확인
+                const entriesRef = ref(database, 'entries');
+                const snapshot = await get(entriesRef);
+
+                if (snapshot.exists()) {
+                    const entries = snapshot.val();
+                    const duplicate = Object.values(entries).find(
+                        entry => entry.studentId === studentId
+                    );
+
+                    if (duplicate) {
+                        showMessage('⚠️ 이미 응모하였습니다.', 'warning');
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '🎲 응모하기';
+                        return;
+                    }
+                }
+
+                // 새로운 응모 저장
+                const newEntryRef = push(ref(database, 'entries'));
+                await set(newEntryRef, {
+                    studentId: studentId,
+                    studentName: studentName,
+                    timestamp: Date.now(),
+                    isWinner: false
+                });
+
+                showMessage('🎉 응모되었습니다!', 'success');
+                form.reset();
+
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('❌ 오류가 발생했습니다. 다시 시도해주세요.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🎲 응모하기';
+            }
+        });
+    </script>
+</body>
+</html>

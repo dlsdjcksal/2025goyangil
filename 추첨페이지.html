@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎊 가온누리제 행운권 추첨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 배경 파티클 효과 */
+        .particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0.3;
+            }
+        }
+
+        .particle {
+            position: absolute;
+            font-size: 30px;
+            animation: fall linear infinite;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            width: 90%;
+            max-width: 900px;
+        }
+
+        .header {
+            margin-bottom: 40px;
+            animation: fadeInDown 1s;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 48px;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .header .subtitle {
+            font-size: 24px;
+            opacity: 0.9;
+        }
+
+        /* 추첨 전 상태 */
+        .controls {
+            margin-bottom: 40px;
+            animation: fadeIn 1s 0.5s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .stats {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .draw-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            padding: 25px 60px;
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.5);
+            transition: all 0.3s;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 10px 30px rgba(245, 87, 108, 0.5);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 15px 40px rgba(245, 87, 108, 0.7);
+            }
+        }
+
+        .draw-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .draw-btn:active {
+            transform: scale(0.95);
+        }
+
+        .draw-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            animation: none;
+        }
+
+        /* 롤링 화면 */
+        .rolling-container {
+            display: none;
+            perspective: 1000px;
+        }
+
+        .rolling-display {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 30px;
+            padding: 60px 40px;
+            margin: 40px auto;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .rolling-text {
+            font-size: 72px;
+            font-weight: 700;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            animation: rollIn 0.3s ease-in-out infinite;
+        }
+
+        @keyframes rollIn {
+            0% {
+                transform: rotateX(0deg);
+                opacity: 0.3;
+            }
+            50% {
+                transform: rotateX(180deg);
+                opacity: 1;
+            }
+            100% {
+                transform: rotateX(360deg);
+                opacity: 0.3;
+            }
+        }
+
+        .rolling-label {
+            font-size: 28px;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+
+        /* 당첨자 발표 화면 */
+        .winner-container {
+            display: none;
+        }
+
+        .winner-display {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 30px;
+            padding: 60px 40px;
+            margin: 40px auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: winnerReveal 1s ease-out;
+        }
+
+        @keyframes winnerReveal {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2) rotate(10deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .congratulations {
+            font-size: 48px;
+            margin-bottom: 30px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .winner-info {
+            font-size: 64px;
+            font-weight: 700;
+            margin: 20px 0;
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .winner-label {
+            font-size: 28px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        /* 폭죽 효과 */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+            animation: confetti-fall 3s linear;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .next-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            padding: 18px 40px;
+            font-size: 24px;
+            font-weight: 600;
+            color: white;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s;
+        }
+
+        .next-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .history-section {
+            margin-top: 40px;
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .history-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 배경 파티클 -->
+    <div class="particles" id="particles"></div>
+
+    <div class="main-container">
+        <div class="header">
+            <h1>🎊 가온누리제 행운권 추첨 🎊</h1>
+            <div class="subtitle">행운의 주인공을 찾습니다!</div>
+        </div>
+
+        <!-- 추첨 전 화면 -->
+        <div class="controls" id="controls">
+            <div class="stats">
+                <div>📋 총 응모자: <span id="totalEntries">0</span>명</div>
+                <div style="margin-top: 10px;">🏆 당첨자 수: <span id="winnerCount">0</span>명</div>
+            </div>
+            <button class="draw-btn" id="drawBtn">🎲 추첨 시작!</button>
+        </div>
+
+        <!-- 롤링 화면 -->
+        <div class="rolling-container" id="rollingContainer">
+            <div class="rolling-display">
+                <div class="rolling-label">추첨 중...</div>
+                <div class="rolling-text" id="rollingText">?????</div>
+            </div>
+        </div>
+
+        <!-- 당첨자 발표 화면 -->
+        <div class="winner-container" id="winnerContainer">
+            <div class="winner-display">
+                <div class="congratulations">🎉🎊 축하합니다! 🎊🎉</div>
+                <div class="winner-label">학번</div>
+                <div class="winner-info" id="winnerStudentId">-</div>
+                <div class="winner-label" style="margin-top: 30px;">이름</div>
+                <div class="winner-info" id="winnerName">-</div>
+            </div>
+            <button class="next-btn" id="nextBtn">다음 추첨 진행 →</button>
+        </div>
+
+        <!-- 당첨자 이력 -->
+        <div class="history-section" id="historySection" style="display: none;">
+            <h3 style="margin-bottom: 15px;">🏆 당첨자 명단</h3>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <!-- 음향 효과 -->
+    <audio id="rollingSound" loop>
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr/AwcLDxMXGx8jJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7/AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==" type="audio/wav">
+    </audio>
+    <audio id="winSound">
+        <source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAABAAgAZGF0YQAAAAA=" type="audio/wav">
+    </audio>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getDatabase, ref, get, update, onValue } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+        // Firebase 설정 (응모 페이지와 동일하게 설정)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAQNVtrjDJDo8OKhCND3MSgZbZnA9oiAuY",
+  authDomain: "goyangil.firebaseapp.com",
+  databaseURL: "https://goyangil-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "goyangil",
+  storageBucket: "goyangil.firebasestorage.app",
+  messagingSenderId: "123287993202",
+  appId: "1:123287993202:web:b2afb0c209a9702122bbeb"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        // 배경 파티클 생성
+        function createParticles() {
+            const particles = document.getElementById('particles');
+            const emojis = ['🎉', '🎊', '✨', '🎈', '🎁', '⭐', '💫', '🌟'];
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                particles.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        // 전역 변수
+        let allEntries = [];
+        let winners = [];
+
+        // 실시간 응모자 수 업데이트
+        const entriesRef = ref(database, 'entries');
+        onValue(entriesRef, (snapshot) => {
+            if (snapshot.exists()) {
+                const entries = snapshot.val();
+                allEntries = Object.entries(entries).map(([key, value]) => ({
+                    id: key,
+                    ...value
+                }));
+                
+                const totalCount = allEntries.length;
+                const winnerCount = allEntries.filter(e => e.isWinner).length;
+                
+                document.getElementById('totalEntries').textContent = totalCount;
+                document.getElementById('winnerCount').textContent = winnerCount;
+                
+                winners = allEntries.filter(e => e.isWinner);
+                updateHistory();
+            }
+        });
+
+        // 추첨 시작
+        document.getElementById('drawBtn').addEventListener('click', async () => {
+            const availableEntries = allEntries.filter(e => !e.isWinner);
+            
+            if (availableEntries.length === 0) {
+                alert('응모자가 없거나 모두 당첨되었습니다!');
+                return;
+            }
+
+            // 화면 전환
+            document.getElementById('controls').style.display = 'none';
+            document.getElementById('rollingContainer').style.display = 'block';
+
+            // 롤링 사운드 재생
+            const rollingSound = document.getElementById('rollingSound');
+            rollingSound.play();
+
+            // 10초간 롤링
+            const rollingText = document.getElementById('rollingText');
+            const rollingInterval = setInterval(() => {
+                const randomEntry = availableEntries[Math.floor(Math.random() * availableEntries.length)];
+                rollingText.textContent = `${randomEntry.studentId}\n${randomEntry.studentName}`;
+            }, 100);
+
+            // 10초 후 당첨자 발표
+            setTimeout(async () => {
+                clearInterval(rollingInterval);
+                rollingSound.pause();
+                rollingSound.currentTime = 0;
+
+                // 최종 당첨자 선택
+                const winner = availableEntries[Math.floor(Math.random() * availableEntries.length)];
+                
+                // Firebase에 당첨 표시
+                await update(ref(database, `entries/${winner.id}`), {
+                    isWinner: true,
+                    winTimestamp: Date.now()
+                });
+
+                // 당첨자 화면 표시
+                document.getElementById('rollingContainer').style.display = 'none';
+                document.getElementById('winnerContainer').style.display = 'block';
+                document.getElementById('winnerStudentId').textContent = winner.studentId;
+                document.getElementById('winnerName').textContent = winner.studentName;
+
+                // 당첨 사운드
+                document.getElementById('winSound').play();
+
+                // 폭죽 효과
+                createConfetti();
+
+                // 당첨자 이력 표시
+                document.getElementById('historySection').style.display = 'block';
+
+            }, 10000);
+        });
+
+        // 다음 추첨
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            document.getElementById('winnerContainer').style.display = 'none';
+            document.getElementById('controls').style.display = 'block';
+        });
+
+        // 폭죽 효과
+        function createConfetti() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = '-10px';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = '0s';
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        // 당첨자 이력 업데이트
+        function updateHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            winners.sort((a, b) => b.winTimestamp - a.winTimestamp).forEach((winner, index) => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `${index + 1}. ${winner.studentId} - ${winner.studentName}`;
+                historyList.appendChild(item);
+            });
+        }
+    </script>
+</body>
+</html>
